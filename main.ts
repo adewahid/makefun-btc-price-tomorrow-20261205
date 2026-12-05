@@ -30,7 +30,10 @@ const ENTRY =
 if (ENTRY.length < 1 || ENTRY.length > 280) {
   throw new Error(`entry is ${ENTRY.length} chars, must be 1-280`);
 }
-const calls = ENTRY.match(/\$\d[\d,]*/g) ?? [];
+// Only comma-formatted dollar amounts count: the call price ($44,280) plus
+// the two levels named in the reasoning ($40,811, $45,500). The "$3.79B"
+// figure is a notional amount, not a price level, so it is not matched.
+const calls = ENTRY.match(/\$\d{1,3}(?:,\d{3})+/g) ?? [];
 if (calls.length !== 3 || calls[0] !== "$44,280") {
   throw new Error(`expected one call price ($44,280) plus two named levels, got: ${calls.join(", ")}`);
 }

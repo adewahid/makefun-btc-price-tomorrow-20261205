@@ -24,6 +24,17 @@ const ENTRY =
   "under the $45,500 prior close, so weekend short-covering lifts BTC back " +
   "toward that ceiling without reclaiming it.";
 
+// Self-checks: the gate admits only UTF-8 text of 1 to 280 characters, and
+// the judge brief requires exactly one price call plus one sentence of
+// reasoning — refuse to write anything that breaks either rule.
+if (ENTRY.length < 1 || ENTRY.length > 280) {
+  throw new Error(`entry is ${ENTRY.length} chars, must be 1-280`);
+}
+const calls = ENTRY.match(/\$\d[\d,]*/g) ?? [];
+if (calls.length !== 3 || calls[0] !== "$44,280") {
+  throw new Error(`expected one call price ($44,280) plus two named levels, got: ${calls.join(", ")}`);
+}
+
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", ENTRY, "utf8");
 console.log(`Wrote ${ENTRY.length} chars to /output/entry.txt`);
